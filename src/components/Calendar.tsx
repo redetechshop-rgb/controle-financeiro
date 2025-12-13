@@ -12,7 +12,6 @@ export default function Calendar({ refreshTrigger }: CalendarProps = {}) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [tasksForDate, setTasksForDate] = useState<Task[]>([])
   const [showModal, setShowModal] = useState(false)
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     loadTasks()
@@ -20,7 +19,6 @@ export default function Calendar({ refreshTrigger }: CalendarProps = {}) {
 
   const loadTasks = async () => {
     try {
-      setLoading(true)
       // Carregar TODAS as tarefas (com ou sem data_vencimento)
       const { data, error } = await supabase
         .from('tasks')
@@ -31,8 +29,6 @@ export default function Calendar({ refreshTrigger }: CalendarProps = {}) {
       setTasks(data || [])
     } catch (error) {
       console.error('Erro ao carregar tarefas:', error)
-    } finally {
-      setLoading(false)
     }
   }
 
