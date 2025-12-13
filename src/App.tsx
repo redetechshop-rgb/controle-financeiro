@@ -4,8 +4,9 @@ import Sidebar from './components/Sidebar'
 import TaskForm from './components/TaskForm'
 import TaskTable from './components/TaskTable'
 import Calendar from './components/Calendar'
+import IdeasPage from './components/IdeasPage'
 
-type Page = 'lista' | 'calendario'
+type Page = 'lista' | 'calendario' | 'ideias'
 
 function App() {
   const [currentPage, setCurrentPage] = useState<Page>('lista')
@@ -351,8 +352,10 @@ function App() {
                 />
               )}
             </>
-          ) : (
+          ) : currentPage === 'calendario' ? (
             <Calendar key={currentPage} refreshTrigger={Date.now()} />
+          ) : (
+            <IdeasPage />
           )}
         </div>
       </div>
