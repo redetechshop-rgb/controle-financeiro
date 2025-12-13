@@ -46,7 +46,7 @@ export default function TaskForm({
             type="text"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="w-full px-3 py-2 text-[#37352f] bg-transparent border-none focus:outline-none text-base font-medium placeholder:text-[#9b9a97]"
+            className="w-full px-3 py-2 text-[#37352f] bg-white border border-[#e9e9e7] rounded focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-[#2383e2] text-base font-medium placeholder:text-[#9b9a97]"
             placeholder="Nome da tarefa"
             required
             autoFocus
@@ -57,7 +57,7 @@ export default function TaskForm({
           <textarea
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            className="w-full px-3 py-2 text-[#37352f] bg-transparent border-none focus:outline-none text-sm resize-none placeholder:text-[#9b9a97] min-h-[80px]"
+            className="w-full px-3 py-2 text-[#37352f] bg-white border border-[#e9e9e7] rounded focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-[#2383e2] text-sm resize-none placeholder:text-[#9b9a97] min-h-[80px]"
             placeholder="Descrição (opcional)"
             rows={3}
           />
