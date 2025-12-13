@@ -212,7 +212,7 @@ export default function IdeasPage({ onTaskCreated }: IdeasPageProps = {}) {
         : -1
 
       // Criar a tarefa
-      const { data, error: createError } = await supabase
+      const { error: createError } = await supabase
         .from('tasks')
         .insert([
           {
@@ -224,8 +224,6 @@ export default function IdeasPage({ onTaskCreated }: IdeasPageProps = {}) {
             concluida: false,
           },
         ])
-        .select()
-        .single()
 
       if (createError) throw createError
 
