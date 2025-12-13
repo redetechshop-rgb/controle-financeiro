@@ -355,7 +355,13 @@ function App() {
           ) : currentPage === 'calendario' ? (
             <Calendar key={currentPage} refreshTrigger={Date.now()} />
           ) : (
-            <IdeasPage />
+            <IdeasPage 
+              onTaskCreated={() => {
+                // Recarregar tarefas e navegar para a lista
+                loadTasks()
+                setCurrentPage('lista')
+              }}
+            />
           )}
         </div>
       </div>

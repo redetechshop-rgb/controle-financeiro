@@ -18,3 +18,12 @@ export interface Task {
   created_at: string
   updated_at: string
 }
+
+export interface Idea {
+  id: string
+  tema: string
+  tipo: 'carrossel' | 'video'
+  conteudo: string
+  created_at: string
+  updated_at: string
+}

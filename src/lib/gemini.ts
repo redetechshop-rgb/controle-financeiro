@@ -1,13 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-// Você precisará adicionar sua API Key do Google Gemini
-// Crie uma variável de ambiente ou adicione diretamente aqui
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || ''
-
-// Debug: verificar se a API key está sendo lida (apenas em desenvolvimento)
-if (import.meta.env.DEV) {
-  console.log('API Key configurada:', GEMINI_API_KEY ? 'Sim (primeiros 10 caracteres: ' + GEMINI_API_KEY.substring(0, 10) + '...)' : 'Não')
-}
 
 export const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null
 
@@ -18,19 +11,26 @@ export interface GenerateContentParams {
   tipo: ContentType
 }
 
+// Lista de modelos para tentar em ordem de preferência
+// Modelos atualizados conforme documentação oficial: https://ai.google.dev/gemini-api/docs
+const AVAILABLE_MODELS = [
+  'gemini-2.5-flash',      // Modelo mais equilibrado (recomendado)
+  'gemini-2.5-pro',        // Raciocínio avançado
+  'gemini-2.5-flash-lite',  // Mais rápido e econômico
+  'gemini-3-pro',          // Modelo mais inteligente
+  // Fallback para modelos antigos (caso os novos não estejam disponíveis)
+  'gemini-1.5-flash',
+  'gemini-1.5-pro',
+]
+
 export async function generateContent({ tema, tipo }: GenerateContentParams): Promise<string> {
-  // Verificar se a API key está configurada
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY
-  
-  if (!apiKey || apiKey.trim() === '') {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') {
     throw new Error('API Key do Google Gemini não configurada. Adicione VITE_GEMINI_API_KEY no arquivo .env e reinicie o servidor.')
   }
 
   if (!genAI) {
     throw new Error('Erro ao inicializar o cliente Gemini. Verifique sua API Key.')
   }
-
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
 
   let prompt = ''
 
@@ -60,24 +60,60 @@ Formate a resposta de forma clara e organizada, com timestamps sugeridos. O víd
 Tema: ${tema}`
   }
 
-  try {
-    const result = await model.generateContent(prompt)
-    const response = await result.response
-    return response.text()
-  } catch (error: any) {
-    console.error('Erro ao gerar conteúdo:', error)
-    
-    // Mensagens de erro mais específicas
-    if (error?.message?.includes('API_KEY')) {
-      throw new Error('API Key inválida. Verifique se a chave está correta no arquivo .env')
+  // Tentar cada modelo até um funcionar
+  let lastError: any = null
+  let triedModels: string[] = []
+  
+  for (const modelName of AVAILABLE_MODELS) {
+    triedModels.push(modelName)
+    try {
+      console.log(`Tentando modelo: ${modelName}`)
+      const model = genAI.getGenerativeModel({ model: modelName })
+      const result = await model.generateContent(prompt)
+      const response = await result.response
+      const text = response.text()
+      
+      console.log(`✅ Modelo ${modelName} funcionou!`)
+      // Se chegou aqui, funcionou!
+      return text
+    } catch (error: any) {
+      lastError = error
+      console.log(`❌ Modelo ${modelName} falhou:`, error?.message)
+      
+      // Se não for erro de modelo não encontrado, propagar o erro
+      if (!error?.message?.includes('not found') && 
+          !error?.message?.includes('404') &&
+          !error?.message?.includes('is not found') &&
+          !error?.message?.includes('not supported')) {
+        // Erro diferente de modelo não encontrado - propagar
+        throw error
+      }
+      
+      // Se for erro de modelo não encontrado, tentar próximo modelo
+      continue
     }
-    if (error?.message?.includes('quota') || error?.message?.includes('limit')) {
-      throw new Error('Limite de requisições excedido. Tente novamente mais tarde.')
-    }
-    if (error?.message?.includes('safety')) {
-      throw new Error('Conteúdo bloqueado pelas políticas de segurança. Tente com outro tema.')
-    }
-    
-    throw new Error(`Erro ao gerar conteúdo: ${error?.message || 'Erro desconhecido'}`)
   }
+
+  // Se nenhum modelo funcionou, lançar erro
+  console.error('Todos os modelos falharam:', triedModels)
+  console.error('Último erro:', lastError)
+  
+  if (lastError?.message?.includes('API_KEY') || lastError?.message?.includes('401')) {
+    throw new Error('API Key inválida. Verifique se a chave está correta no arquivo .env')
+  }
+  if (lastError?.message?.includes('quota') || lastError?.message?.includes('limit') || lastError?.message?.includes('429')) {
+    throw new Error('Limite de requisições excedido. Tente novamente mais tarde.')
+  }
+  if (lastError?.message?.includes('safety') || lastError?.message?.includes('blocked')) {
+    throw new Error('Conteúdo bloqueado pelas políticas de segurança. Tente com outro tema.')
+  }
+  
+  throw new Error(`Nenhum dos modelos testados funcionou (${triedModels.join(', ')}). 
+  
+Possíveis causas:
+1. Sua API Key pode não ter acesso aos modelos do Gemini
+2. Os modelos podem não estar disponíveis na sua região
+3. Verifique se sua API Key está ativa em: https://makersuite.google.com/app/apikey
+
+Último erro: ${lastError?.message || 'Erro desconhecido'}`)
 }
