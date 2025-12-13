@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Prioridade } from '../lib/supabase'
 
 interface TaskFormProps {
-  onSubmit: (nome: string, descricao: string, prioridade: Prioridade) => void
+  onSubmit: (nome: string, descricao: string, prioridade: Prioridade, data_vencimento?: string | null) => void
   onCancel: () => void
   initialNome?: string
   initialDescricao?: string
   initialPrioridade?: Prioridade
+  initialDataVencimento?: string | null
   submitLabel?: string
 }
 
@@ -16,20 +17,30 @@ export default function TaskForm({
   initialNome = '',
   initialDescricao = '',
   initialPrioridade = 'media',
+  initialDataVencimento = null,
   submitLabel = 'Criar Tarefa',
 }: TaskFormProps) {
   const [nome, setNome] = useState(initialNome)
   const [descricao, setDescricao] = useState(initialDescricao)
   const [prioridade, setPrioridade] = useState<Prioridade>(initialPrioridade)
+  const [dataVencimento, setDataVencimento] = useState(
+    initialDataVencimento ? initialDataVencimento.split('T')[0] : ''
+  )
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (nome.trim()) {
-      onSubmit(nome.trim(), descricao.trim(), prioridade)
+      onSubmit(
+        nome.trim(),
+        descricao.trim(),
+        prioridade,
+        dataVencimento || null
+      )
       if (!initialNome) {
         setNome('')
         setDescricao('')
         setPrioridade('media')
+        setDataVencimento('')
       }
     }
   }
@@ -60,6 +71,18 @@ export default function TaskForm({
             className="w-full px-3 py-2 text-[#37352f] bg-white border border-[#e9e9e7] rounded focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-[#2383e2] text-sm resize-none placeholder:text-[#9b9a97] min-h-[80px]"
             placeholder="Descrição (opcional)"
             rows={3}
+          />
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-xs font-medium text-[#787774] mb-2 uppercase tracking-wide">
+            Data de Vencimento (Opcional)
+          </label>
+          <input
+            type="date"
+            value={dataVencimento}
+            onChange={(e) => setDataVencimento(e.target.value)}
+            className="w-full px-3 py-2 text-sm text-[#37352f] bg-white border border-[#e9e9e7] rounded hover:bg-[#f7f6f3] focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-[#2383e2]"
           />
         </div>
 

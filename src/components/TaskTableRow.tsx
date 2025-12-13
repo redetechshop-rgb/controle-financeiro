@@ -7,12 +7,14 @@ interface TaskTableRowProps {
   task: Task
   onEdit: (task: Task) => void
   onDelete: (id: string) => void
+  onToggleComplete: (task: Task) => void
 }
 
 export default function TaskTableRow({
   task,
   onEdit,
   onDelete,
+  onToggleComplete,
 }: TaskTableRowProps) {
   const {
     attributes,
@@ -42,7 +44,9 @@ export default function TaskTableRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="grid grid-cols-[40px_1fr_120px_120px_100px] gap-4 px-4 py-3 border-b border-[#e9e9e7] hover:bg-[#f7f6f3] transition-colors items-center group"
+      className={`grid grid-cols-[40px_40px_1fr_120px_120px_100px] gap-4 px-4 py-3 border-b border-[#e9e9e7] hover:bg-[#f7f6f3] transition-colors items-center group ${
+        task.concluida ? 'bg-[#f7f6f3] opacity-75' : ''
+      }`}
     >
       {/* Drag Handle */}
       <div className="flex items-center">
@@ -68,9 +72,25 @@ export default function TaskTableRow({
         </button>
       </div>
 
+      {/* Checkbox Concluído */}
+      <div className="flex items-center">
+        <input
+          type="checkbox"
+          checked={task.concluida}
+          onChange={() => onToggleComplete(task)}
+          className="w-4 h-4 text-[#2383e2] border-[#e9e9e7] rounded focus:ring-[#2383e2] cursor-pointer"
+        />
+      </div>
+
       {/* Nome */}
       <div className="min-w-0">
-        <div className="font-medium text-[#37352f] text-sm truncate">
+        <div
+          className={`font-medium text-sm truncate ${
+            task.concluida
+              ? 'line-through text-[#787774]'
+              : 'text-[#37352f]'
+          }`}
+        >
           {task.nome}
         </div>
         {task.descricao && (
@@ -91,7 +111,9 @@ export default function TaskTableRow({
 
       {/* Data */}
       <div className="text-xs text-[#787774]">
-        {formatDate(task.created_at)}
+        {task.data_vencimento
+          ? formatDate(task.data_vencimento)
+          : formatDate(task.created_at)}
       </div>
 
       {/* Ações */}

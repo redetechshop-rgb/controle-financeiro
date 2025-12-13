@@ -1,8 +1,16 @@
+type Page = 'lista' | 'calendario'
+
 interface SidebarProps {
   onNewTask: () => void
+  currentPage: Page
+  onPageChange: (page: Page) => void
 }
 
-export default function Sidebar({ onNewTask }: SidebarProps) {
+export default function Sidebar({
+  onNewTask,
+  currentPage,
+  onPageChange,
+}: SidebarProps) {
   return (
     <div className="w-64 bg-[#f7f6f3] border-r border-[#e9e9e7] h-screen fixed left-0 top-0 overflow-y-auto">
       <div className="p-3">
@@ -114,7 +122,14 @@ export default function Sidebar({ onNewTask }: SidebarProps) {
 
         {/* Task List Page */}
         <div className="mb-1">
-          <button className="w-full px-2 py-1.5 text-left text-sm text-[#37352f] hover:bg-[#e9e9e7] rounded flex items-center gap-2 bg-[#e9e9e7]">
+          <button
+            onClick={() => onPageChange('lista')}
+            className={`w-full px-2 py-1.5 text-left text-sm rounded flex items-center gap-2 ${
+              currentPage === 'lista'
+                ? 'bg-[#e9e9e7] text-[#37352f] font-medium'
+                : 'text-[#37352f] hover:bg-[#e9e9e7]'
+            }`}
+          >
             <svg
               className="w-4 h-4"
               fill="none"
@@ -128,7 +143,34 @@ export default function Sidebar({ onNewTask }: SidebarProps) {
                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
               />
             </svg>
-            <span className="font-medium">Lista de Tarefas</span>
+            <span>Lista de Tarefas</span>
+          </button>
+        </div>
+
+        {/* Calendar Page */}
+        <div className="mb-1">
+          <button
+            onClick={() => onPageChange('calendario')}
+            className={`w-full px-2 py-1.5 text-left text-sm rounded flex items-center gap-2 ${
+              currentPage === 'calendario'
+                ? 'bg-[#e9e9e7] text-[#37352f] font-medium'
+                : 'text-[#37352f] hover:bg-[#e9e9e7]'
+            }`}
+          >
+            <svg
+              className="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            <span>Calendário</span>
           </button>
         </div>
       </div>

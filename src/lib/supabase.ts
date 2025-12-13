@@ -13,6 +13,8 @@ export interface Task {
   descricao: string | null
   prioridade: Prioridade
   ordem: number
+  data_vencimento: string | null
+  concluida: boolean
   created_at: string
   updated_at: string
 }

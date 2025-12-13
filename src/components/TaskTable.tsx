@@ -21,6 +21,7 @@ interface TaskTableProps {
   onEdit: (task: Task) => void
   onDelete: (id: string) => void
   onReorder: (tasks: Task[]) => void
+  onToggleComplete: (task: Task) => void
 }
 
 const prioridadeColors: Record<Prioridade, string> = {
@@ -40,6 +41,7 @@ export default function TaskTable({
   onEdit,
   onDelete,
   onReorder,
+  onToggleComplete,
 }: TaskTableProps) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -77,7 +79,8 @@ export default function TaskTable({
     >
       <div className="border border-[#e9e9e7] rounded-lg overflow-hidden">
         {/* Table Header */}
-        <div className="bg-[#f7f6f3] border-b border-[#e9e9e7] grid grid-cols-[40px_1fr_120px_120px_100px] gap-4 px-4 py-2 text-xs font-semibold text-[#787774] uppercase tracking-wide">
+        <div className="bg-[#f7f6f3] border-b border-[#e9e9e7] grid grid-cols-[40px_40px_1fr_120px_120px_100px] gap-4 px-4 py-2 text-xs font-semibold text-[#787774] uppercase tracking-wide">
+          <div></div>
           <div></div>
           <div>Nome</div>
           <div>Prioridade</div>
@@ -97,6 +100,7 @@ export default function TaskTable({
                 task={task}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                onToggleComplete={onToggleComplete}
               />
             ))}
           </div>
