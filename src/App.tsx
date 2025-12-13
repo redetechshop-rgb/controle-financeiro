@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { supabase, Task, Prioridade } from './lib/supabase'
+import Sidebar from './components/Sidebar'
 import TaskForm from './components/TaskForm'
-import TaskList from './components/TaskList'
+import TaskTable from './components/TaskTable'
 
 function App() {
   const [tasks, setTasks] = useState<Task[]>([])
@@ -182,106 +183,128 @@ function App() {
     setEditingTask(null)
   }
 
+  const handleNewTask = () => {
+    setEditingTask(null)
+    setShowForm(true)
+  }
+
   return (
-    <div className="min-h-screen py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        <header className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">
-            📝 Lista de Tarefas
-          </h1>
-          <p className="text-white/80">
-            Organize suas tarefas com facilidade
-          </p>
-        </header>
+    <div className="flex h-screen bg-white">
+      {/* Sidebar */}
+      <Sidebar onNewTask={handleNewTask} />
 
-        {/* Filtros e Busca */}
-        <div className="bg-white rounded-lg shadow-lg p-4 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="search"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                🔍 Pesquisar por nome
-              </label>
-              <input
-                type="text"
-                id="search"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                placeholder="Digite o nome da tarefa..."
-              />
+      {/* Main Content */}
+      <div className="flex-1 ml-64 overflow-y-auto">
+        <div className="max-w-6xl mx-auto px-8 py-6">
+          {/* Header */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="text-3xl font-bold text-[#37352f] mb-1 flex items-center gap-2">
+                  <span>📋</span>
+                  Lista de Tarefas
+                </h1>
+                <p className="text-sm text-[#787774]">
+                  {filteredTasks.length} {filteredTasks.length === 1 ? 'tarefa' : 'tarefas'}
+                </p>
+              </div>
+              {!showForm && (
+                <button
+                  onClick={handleNewTask}
+                  className="px-4 py-2 text-sm font-medium text-white bg-[#2383e2] hover:bg-[#1a6bc7] rounded transition-colors flex items-center gap-2"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  Nova Tarefa
+                </button>
+              )}
             </div>
-            <div>
-              <label
-                htmlFor="priority"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                🎯 Filtrar por prioridade
-              </label>
-              <select
-                id="priority"
-                value={priorityFilter}
-                onChange={(e) =>
-                  setPriorityFilter(e.target.value as Prioridade | 'todas')
-                }
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-              >
-                <option value="todas">Todas</option>
-                <option value="alta">Alta</option>
-                <option value="media">Média</option>
-                <option value="baixa">Baixa</option>
-              </select>
+
+            {/* Filtros */}
+            <div className="flex gap-4 items-center">
+              <div className="flex-1 max-w-md">
+                <div className="relative">
+                  <svg
+                    className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#9b9a97]"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                    />
+                  </svg>
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 text-sm text-[#37352f] bg-[#f7f6f3] border border-[#e9e9e7] rounded hover:bg-[#e9e9e7] focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-transparent"
+                    placeholder="Buscar tarefas..."
+                  />
+                </div>
+              </div>
+              <div className="w-48">
+                <select
+                  value={priorityFilter}
+                  onChange={(e) =>
+                    setPriorityFilter(e.target.value as Prioridade | 'todas')
+                  }
+                  className="w-full px-4 py-2 text-sm text-[#37352f] bg-[#f7f6f3] border border-[#e9e9e7] rounded hover:bg-[#e9e9e7] focus:outline-none focus:ring-2 focus:ring-[#2383e2] focus:border-transparent"
+                >
+                  <option value="todas">Todas as prioridades</option>
+                  <option value="alta">Alta</option>
+                  <option value="media">Média</option>
+                  <option value="baixa">Baixa</option>
+                </select>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Botão para criar nova tarefa */}
-        {!showForm && (
-          <button
-            onClick={() => setShowForm(true)}
-            className="w-full md:w-auto mb-6 bg-primary-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-700 transition-colors shadow-lg"
-          >
-            + Nova Tarefa
-          </button>
-        )}
+          {/* Formulário */}
+          {showForm && (
+            <TaskForm
+              onSubmit={
+                editingTask
+                  ? (nome, descricao, prioridade) =>
+                      handleUpdateTask(editingTask.id, nome, descricao, prioridade)
+                  : handleCreateTask
+              }
+              onCancel={handleCancelForm}
+              initialNome={editingTask?.nome || ''}
+              initialDescricao={editingTask?.descricao || ''}
+              initialPrioridade={editingTask?.prioridade || 'media'}
+              submitLabel={editingTask ? 'Salvar Alterações' : 'Criar Tarefa'}
+            />
+          )}
 
-        {/* Formulário */}
-        {showForm && (
-          <TaskForm
-            onSubmit={
-              editingTask
-                ? (nome, descricao, prioridade) =>
-                    handleUpdateTask(editingTask.id, nome, descricao, prioridade)
-                : handleCreateTask
-            }
-            onCancel={handleCancelForm}
-            initialNome={editingTask?.nome || ''}
-            initialDescricao={editingTask?.descricao || ''}
-            initialPrioridade={editingTask?.prioridade || 'media'}
-            submitLabel={editingTask ? 'Salvar Alterações' : 'Criar Tarefa'}
-          />
-        )}
-
-        {/* Lista de tarefas */}
-        {loading ? (
-          <div className="text-center py-12 bg-white rounded-lg shadow-lg">
-            <p className="text-gray-500">Carregando tarefas...</p>
-          </div>
-        ) : (
-          <div className="bg-white rounded-lg shadow-lg p-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-4">
-              Tarefas ({filteredTasks.length})
-            </h2>
-            <TaskList
+          {/* Tabela de Tarefas */}
+          {loading ? (
+            <div className="text-center py-16">
+              <div className="text-[#787774] text-sm">Carregando tarefas...</div>
+            </div>
+          ) : (
+            <TaskTable
               tasks={filteredTasks}
               onEdit={handleEditTask}
               onDelete={handleDeleteTask}
               onReorder={handleReorder}
             />
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   )
