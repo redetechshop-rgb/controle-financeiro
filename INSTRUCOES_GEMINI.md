@@ -41,3 +41,5 @@ Após configurar, você pode:
 3. Digitar o tema do conteúdo
 4. Clicar em "Gerar Conteúdo"
 5. Copiar e usar o conteúdo gerado!
+
+
